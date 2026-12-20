@@ -8,32 +8,32 @@ from collections import Counter
 忽略标点符号
 count_words("a b. A") -> {a: 2, b:1}
 """
-def count_words(test_str):
+def count_words(text):
     # 去除标点符号
-    new_str = ''.join([i for i in test_str if i not in string.punctuation])
-    result_dict = dict()
-    test_list = new_str.split(" ")
+    clean_text = ''.join([i for i in text if i not in string.punctuation])
+    word_counts = dict()
+    test_list = clean_text.split(" ")
     # [a, b., A]
     for i in test_list:
         # 忽略大小写
         i = i.lower()
-        if i not in result_dict.keys():
-            result_dict[i] = 1
+        if i not in word_counts.keys():
+            word_counts[i] = 1
         else:
-            result_dict[i] += 1
-    return result_dict
+            word_counts[i] += 1
+    return word_counts
 
 test_string = "a A? b"
 print(count_words(test_string))
 
 # 去重并保持原来的顺序
 # [3, 1, 3, 2, 1] -> [3, 1, 2]
-def dedupe(test_l) -> list: 
-    dedupe_list = list()
-    for i in test_l:
-        if i not in dedupe_list:
-            dedupe_list.append(i)
-    return dedupe_list
+def dedupe(items) -> list: 
+    unique_items = list()
+    for i in items:
+        if i not in unique_items:
+            unique_items.append(i)
+    return unique_items
 
 test_list = [3, 1, 3, 2, 1]
 print(dedupe(test_list))
@@ -50,18 +50,17 @@ average([1, 2, 3, 4]) == 2.5
 average([10]) == 10
 average([]) == 0
 """
-def average_nums(test_list) -> float:
-    len_test_list = len(test_list)
-    if len_test_list == 0:
+def average(test_list) -> float:
+    if not test_list:
         return 0
     else:
         sum_list = sum(test_list)
-        av_num = sum_list / len_test_list
+        av_num = sum_list / len(test_list)
         return av_num
 
-print(average_nums([1, 2, 3, 4]))
-print(average_nums([10]))
-print(average_nums([0]))
+print(average([1, 2, 3, 4]))
+print(average([10]))
+print(average([0]))
 
 """
 找出列表中出现次数最多的元素，及其个数
@@ -69,16 +68,13 @@ print(average_nums([0]))
 [1] -> 最多的元素1， 出现次数0
 [] -> 列表为空
 """
-def find_max_element(test_list) -> None:
+def find_max_element(items) -> None:
     element_dict = dict()
-    if test_list == []:
+    if items == []:
         print("Null list, try another one!")
     else:
-        for i in test_list:
-            if i not in element_dict.keys():
-                element_dict[i] = 1
-            else:
-                element_dict[i] += 1
+        for i in items:
+            element_dict[i] = element_dict.get(i, 0) + 1
         max_value = max(element_dict.values())
         for k, v in element_dict.items():
             if v == max_value:
@@ -93,13 +89,13 @@ bubble sort:
 [5, 4, 3, 1, 2] -> [1, 2, 3, 4, 5]
 """
 # 冒泡排序：每一个元素跟它下面的元素比较， 小的值冒上来
-def bubble_sort(test_list) -> list:
-    len_test_list = len(test_list)
-    for i in test_list:
-        for j in range(0, len_test_list - 1):
-            if test_list[j] > test_list[j + 1]:
-                test_list[j], test_list[j + 1] = test_list[j + 1], test_list[j] 
-    print(("The sorted list is: {}").format(test_list))
+def bubble_sort(items) -> list:
+    item_count = len(items)
+    for i in items:
+        for j in range(0, item_count - 1):
+            if items[j] > items[j + 1]:
+                items[j], items[j + 1] = items[j + 1], items[j] 
+    print(("The sorted list is: {}").format(items))
 
 bubble_sort([5, 4, 3, 1, 2])
 
@@ -229,13 +225,13 @@ func_practice()
 对 ["bb", "a", "ccc"] 按长度从长到短排序。
 把 [("a", 2), ("b", 1)] 按第二个元素从小到大排序。
 """
-def easy_path_practice():
+def sorting_practice():
     # 立方列表
     test_list = list(range(1, 11))
     print([i**3 for i in test_list])
     # 按长度从长到短排序
-    test_str_list = ["bb", "a", "ccc"]
-    sorted_test_str_list = sorted(test_str_list, key=len, reverse=True)
+    str_list = ["bb", "a", "ccc"]
+    sorted_test_str_list = sorted(str_list, key=len, reverse=True)
     print(f"Sort by str len: {sorted_test_str_list}")
     # 把 [("a", 2), ("b", 1)] 按第二个元素从小到大排序
     test_tuple_list = [("a", 2), ("b", 1)]
@@ -247,7 +243,7 @@ def easy_path_practice():
                 new_list.append(j)
     print(f"The sorted list is: {new_list}")
 
-easy_path_practice()
+sorting_practice()
 
 def file_practice():
     with open("test.txt", "w") as f:
@@ -314,5 +310,90 @@ def complex_file_practice():
     
 complex_file_practice()       
 
+# 栈的实现, 后进先出
+class Stack:
+    def __init__(self):
+        self.items = []
 
-    
+    def push(self, x):
+        self.items.append(x)
+
+    def pop(self):
+        if not self.items:
+            raise IndexError("Empty")
+        return self.items.pop()
+
+    def __length__(self):
+        return len(self.items)
+
+s = Stack()
+s.push(1)
+s.push(2)
+s.pop()
+# 如果s是Stack的实例, 就会调用Stack类中定义的__len__
+print(f"s: {s}, the length of s: {s.__length__()}")
+
+"""
+写一个 Counter2 类：__init__ 里初始化 self.n = 0，方法 add() 让 n 加 1，方法 get() 返回 n。
+"""
+class Counter2:
+    def __init__(self):
+        self.n = 0
+
+    def add(self):
+        self.n = self.n + 1
+
+    def get(self):
+        return self.n
+
+s = Counter2()
+s.add()
+s.add()
+print(f"Get the current number: {s.get()}")
+
+"""
+写一个函数 top_words(text, k)：
+把文本按空格切分、统一小写、统计次数，
+返回出现次数最多的 k 个单词（用字典计数加 sorted，不用 Counter）
+"""
+def top_words(text, k):
+    text_list = text.lower().split(" ")
+    count_dict = dict()
+    for ch in text_list:
+        if ch not in count_dict.keys():
+            count_dict[ch] = 1
+        else:
+            count_dict[ch] = count_dict[ch] + 1
+    print(f"count_dict: {count_dict}")
+
+    # 排序
+    # 按照value的大小, 进行降序排列
+    sorted_count_dict_values = sorted(count_dict.values(), reverse=True)
+    print(f"Sorted values: {sorted_count_dict_values}")
+    for i in sorted_count_dict_values[0:k]:
+        for x, y in count_dict.items():
+            if y == i:
+                print(f"{x, y}")
+
+def top_words_easy_way(text, k):
+    count_dict = dict()
+    for i in text.lower().split(" "):
+        count_dict[i] = count_dict.get(i, 0) + 1
+
+    if k <= 0:
+        return []
+
+    # sorted中的key需要是一个函数, 可以是内置函数,自定义函数或者是lambda表达式
+    # 要能接受一个元素并返回用于排序的值
+    sorted_dict = sorted(count_dict.items(), key=lambda item: item[1], reverse=True)
+    print(f"Sorted dict: {sorted_dict}")
+    expect_result = sorted_dict[0:k]
+    for i in expect_result:
+        print(f"The expected result: word - {i[0]}, appear times - {i[1]}")
+
+text = "abc hello world abc ef cd world world"
+test_time = 2
+top_words_easy_way(text, test_time)
+# 出现最多的一个单词是 world 3
+# 出现最多的两个单词是 world 3, abc 2
+
