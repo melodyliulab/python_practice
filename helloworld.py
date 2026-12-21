@@ -2,6 +2,7 @@ import string
 import json
 import os
 from collections import Counter
+import re
 """
 统计单词出现次数
 忽略大小写
@@ -37,12 +38,6 @@ def dedupe(items) -> list:
 
 test_list = [3, 1, 3, 2, 1]
 print(dedupe(test_list))
-
-# 异位词排序
-# ["eat","tea","tan","ate","nat","bat"] -> [["eat","tea","ate"],["tan","nat"],["bat"]]
-def group_anagrams(test_l) -> list[list]:
-    new_list = [[]]
-# 不行， 这道题比较难， 我暂时写不出来
 
 """
 平均数
@@ -396,4 +391,200 @@ test_time = 2
 top_words_easy_way(text, test_time)
 # 出现最多的一个单词是 world 3
 # 出现最多的两个单词是 world 3, abc 2
+
+# 异位词排序
+# ["eat","tea","tan","ate","nat","bat"] -> [["eat","tea","ate"],["tan","nat"],["bat"]]
+def group_anagrams(test_l) -> list[list]:
+    new_list = []
+    while test_l:
+        n_list = []
+        compare_item = test_l[0]
+        n_list.append(compare_item)
+        test_l.remove(compare_item)
+        for i in test_l:
+            if sorted(i) == sorted(compare_item):
+                n_list.append(i)
+                test_l.remove(i)
+                print(f"New list is: {n_list}")
+        new_list.append(n_list)
+    sorted_new_list = sorted(new_list, key=len, reverse=True)
+    print(f"The anagrams list is: {new_list}")
+    print(f"The sorted anagrams list is: {sorted_new_list}")
+
+#test_items = ["eat","tea","tan","ate","nat","bat"]
+test_items = ["tba","eat","tea","tan","ate","nat","bat"]
+group_anagrams(test_items)
+
+# 异位词分组的另一种方法：key为排序后的关键字，value为各项异位词
+def another_way_group_anagrams(items):
+    d = {}
+    for i in items:
+        key = "".join(sorted(i))
+        if key not in d:
+            d[key] = []
+        d[key].append(i)
+    print(f"New dict is: {d}")
+    result = list(d.values())
+    print(f"Result is: {result}")
+
+test_items = ["tba","eat","tea","tan","ate","nat","bat"]
+another_way_group_anagrams(test_items)
+
+# [5,3,4,1,2] -> [1, 2, 3, 4, 5]
+def sort_bubble(items):
+    for i in items:
+        for j in range(len(items)-1):
+            if items[j] > items[j+1]:
+                items[j], items[j+1] = items[j+1], items[j]
+    print(f"Sorted items: {items}")
+
+test_items = [5,3,4,1,2,9]
+sort_bubble(test_items)
+
+"""
+在整数列表 nums 中找出两个不同位置的数，使它们的和等于 target，
+返回这两个数的下标（列表，如 [0, 1]）。题目保证恰好有一组答案，同一个位置的数不能用两次。
+nums = [2, 7, 11, 15]，target = 9。因为 2 + 7 = 9，它们的下标是 0 和 1，返回 [0, 1]。
+"""
+def two_nums(nums, target):
+    for i in nums:
+        pair_num = target - i
+        if pair_num in nums:
+            print(f"The two num are: {nums.index(i)}, {nums.index(pair_num)}")
+            break
+
+test_nums = [2, 7, 11, 15]
+test_target = 17
+two_nums(test_nums, test_target)
+
+"""
+字符串 s 只包含 ()[]{} 六种字符。判断括号是否有效：
+"""
+def is_valid(s):
+    valid_items = ["(", ")", "[", "]", "{", "}"]
+    valid_tuple = [("(", ")"), ("[", "]"), ("{", "}")]
+    list_s = list(s)
+    print(f"{list_s}")
+    for i in list_s:
+        # 包含六种字符以外的字符
+        if i not in valid_items:
+            return False
+
+    for i in list_s:
+        for j in valid_tuple:
+            if i in j:
+                if (j[0] in s and j[1] not in s) or (j[1] in s and j[0] not in s):
+                    # 只有一个符号出现, 另一个配对符号不出现的情况
+                    print("Situation 1: Only one appears.")
+                    return False
+            # ([)] 出现的顺序不对
+                if list_s.index(j[0]) % 2 == list_s.index(j[1]) % 2:
+                    print("Situation 2: Appear order is not corrct.")
+                    return False
+    return True
+
+s1 = "([])?"
+print(f"Whether the string is true: {is_valid(s1)}")
+s2 = "([]"
+print(f"Whether the string is true: {is_valid(s2)}")
+s3 = "([])"
+print(f"Whether the string is true: {is_valid(s3)}")
+
+"""
+反转字符串
+"abc" -> "cba"
+["a", "b", "c"] -> ["c", "b", "a"]
+"""
+def reverse_str(s):
+    new_list = list()
+    count = 0
+    list_s = list(s)
+    while count < len(s):
+        new_list.append(list_s.pop())
+        count = count + 1
+    return "".join(new_list)
+"""
+def reverse_str(s):
+    return s[::-1]
+"""
+test_str = "abcde"
+print(f"The orginal str is: {test_str}, the revered str is: {reverse_str(test_str)}")
+
+"""
+aba - True
+abc - False
+只看字母和数字
+忽略大小写
+"""
+def is_palindrome(s):
+    new_str = "".join(re.findall(r'\w', s)).lower()
+    reversed_str = "".join(list(new_str)[::-1])
+    if reversed_str == s:
+        return True
+    return False
+
+test_str = "cabac"
+print(f"Str {test_str} is palindrome: {is_palindrome(test_str)}")
+
+"""
+top_k_frequent(nums, k)
+要求：返回列表 nums 中出现次数最多的前 k 个元素（列表，顺序不限）。假设答案唯一。
+[1, 1, 1, 2, 2] -> 出现最多的1个元素是1, 出现3次; 出现最多的2个元素是1 => 3次, 2 => 2次
+"""
+def top_k_frequent(nums, k):
+    count_dict = dict()
+    for i  in nums:
+        count_dict[i] = count_dict.get(i, 0) + 1
+    sorted_list = sorted(count_dict.items(), key=lambda item: item[1], reverse=True)
+    result_list = sorted_list[0:k]
+    print(f"The most appeared {k} elements are:")
+    for i in result_list:
+        print(f"{i[0]} => {i[1]} times")
+
+test_nums = [1, 1, 1, 2, 2]
+test_k = 2
+top_k_frequent(test_nums, test_k)
+
+"""
+在所有 ERROR 日志里，找出重复出现次数最多的前 3 种错误信息。
+"""
+def log_stat(text):
+    with open("test.log", "w") as f:
+        f.write(text)
+
+    with open("test.log", "r") as f:
+        info_list = f.readlines()
+    # print(info_list)
+
+    # 查找所有有ERROR的行
+    error_list = list()
+    for i in info_list:
+        if i.split(" ")[2] == "ERROR":
+            error_list.append(i.strip("\n"))
+    # print(f"ERROR lines: {error_list}")
+
+    count_type = dict()
+    for i in error_list:
+        error_info = i.split("ERROR ")[1]
+        count_type[error_info] = count_type.get(error_info, 0) + 1
+    # print(count_type)
+
+    sorted_count_type = sorted(count_type.items(), key=lambda item: item[1], reverse=True)
+    # print(sorted_count_type)
+
+    print(f"The top 3 error info are: {sorted_count_type[0:3]}")
+
+
+test_text = """2026-12-18 10:00:01 INFO  service started
+2026-12-18 10:00:02 ERROR db timeout
+2026-12-18 10:00:03 ERROR disk full
+2026-12-18 10:00:04 ERROR db timeout
+2026-12-18 10:00:05 INFO  request ok
+2026-12-18 10:00:06 ERROR db timeout
+2026-12-18 10:00:07 ERROR disk full
+2026-12-18 10:00:08 ERROR auth failed
+2026-12-18 10:00:09 WARN  slow query
+"""
+log_stat(test_text)
+    
 
